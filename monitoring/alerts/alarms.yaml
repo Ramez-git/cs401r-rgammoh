@@ -1,0 +1,262 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: NorthStar churn monitoring and Glue terminal-state counts
+Resources:
+  JobLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/events/northstar-lab6-glue
+      RetentionInDays: 7
+  LogDelivery:
+    Type: AWS::Logs::ResourcePolicy
+    Properties:
+      PolicyName: northstar-lab6-glue-events
+      PolicyDocument:
+        Fn::Sub: '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": ["events.amazonaws.com",
+          "delivery.logs.amazonaws.com"]}, "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource":
+          "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/events/northstar-lab6-glue:*"}]}'
+  JobEvents:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: northstar-lab6-glue-state
+      EventPattern:
+        source:
+        - aws.glue
+        detail-type:
+        - Glue Job State Change
+        detail:
+          jobName:
+          - northstar-dev-transform
+          - northstar-dev-feature-engineer
+          state:
+          - SUCCEEDED
+          - FAILED
+          - ERROR
+          - TIMEOUT
+      Targets:
+      - Id: StateLog
+        Arn:
+          Fn::Sub: arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/events/northstar-lab6-glue
+    DependsOn:
+    - LogDelivery
+    - JobLog
+  CountSucceeded:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName:
+        Ref: JobLog
+      FilterPattern: '{ $.detail.state = "SUCCEEDED" }'
+      MetricTransformations:
+      - MetricNamespace: NorthStar/Pipeline
+        MetricName: JobsSucceeded
+        MetricValue: '1'
+        DefaultValue: 0
+  CountFailed:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName:
+        Ref: JobLog
+      FilterPattern: '{ ($.detail.state = "FAILED") || ($.detail.state = "ERROR") || ($.detail.state = "TIMEOUT")
+        }'
+      MetricTransformations:
+      - MetricNamespace: NorthStar/Pipeline
+        MetricName: JobsFailed
+        MetricValue: '1'
+        DefaultValue: 0
+  AlarmChampionCpu:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-champion-cpu
+      AlarmDescription: 'P3: more than 80 percent of two vCPUs for 15 minutes.'
+      Namespace: /aws/sagemaker/Endpoints
+      MetricName: CPUUtilization
+      Period: 300
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 3
+      Threshold: 160
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      Statistic: Average
+      Dimensions:
+      - Name: EndpointName
+        Value: northstar-churn-prod
+      - Name: VariantName
+        Value: champion
+  AlarmChampionLatency:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-champion-latency
+      AlarmDescription: 'P2: model p95 above 200 ms for two consecutive minutes.'
+      Namespace: AWS/SageMaker
+      MetricName: ModelLatency
+      Period: 60
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: 200000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      ExtendedStatistic: p95
+      Dimensions:
+      - Name: EndpointName
+        Value: northstar-churn-prod
+      - Name: VariantName
+        Value: champion
+  AlarmChampionLatencyCritical:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-champion-latency-critical
+      AlarmDescription: 'P1: model p95 above 500 ms for six consecutive minutes.'
+      Namespace: AWS/SageMaker
+      MetricName: ModelLatency
+      Period: 60
+      EvaluationPeriods: 6
+      DatapointsToAlarm: 6
+      Threshold: 500000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      ExtendedStatistic: p95
+      Dimensions:
+      - Name: EndpointName
+        Value: northstar-churn-prod
+      - Name: VariantName
+        Value: champion
+  AlarmCanaryCpu:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-canary-cpu
+      AlarmDescription: 'P3: more than 80 percent of two vCPUs for 15 minutes.'
+      Namespace: /aws/sagemaker/Endpoints
+      MetricName: CPUUtilization
+      Period: 300
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 3
+      Threshold: 160
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      Statistic: Average
+      Dimensions:
+      - Name: EndpointName
+        Value: northstar-churn-prod
+      - Name: VariantName
+        Value: canary
+  AlarmCanaryLatency:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-canary-latency
+      AlarmDescription: 'P2: model p95 above 200 ms for two consecutive minutes.'
+      Namespace: AWS/SageMaker
+      MetricName: ModelLatency
+      Period: 60
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: 200000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      ExtendedStatistic: p95
+      Dimensions:
+      - Name: EndpointName
+        Value: northstar-churn-prod
+      - Name: VariantName
+        Value: canary
+  AlarmCanaryLatencyCritical:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-canary-latency-critical
+      AlarmDescription: 'P1: model p95 above 500 ms for six consecutive minutes.'
+      Namespace: AWS/SageMaker
+      MetricName: ModelLatency
+      Period: 60
+      EvaluationPeriods: 6
+      DatapointsToAlarm: 6
+      Threshold: 500000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      ExtendedStatistic: p95
+      Dimensions:
+      - Name: EndpointName
+        Value: northstar-churn-prod
+      - Name: VariantName
+        Value: canary
+  AlarmGlueFailure:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-glue-failure
+      AlarmDescription: 'P3: any failed, timed-out or errored NorthStar Glue job.'
+      Namespace: NorthStar/Pipeline
+      MetricName: JobsFailed
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      Statistic: Sum
+  AlarmModelDrift:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-model-drift
+      AlarmDescription: 'P3: a powered champion window breached at least one configured feature test.'
+      Namespace: NorthStar/ChurnModel
+      MetricName: DriftDetected
+      Period: 3600
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      Statistic: Maximum
+      Dimensions:
+      - Name: EndpointName
+        Value: northstar-churn-prod
+  AlarmRecencyPsi:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-recency-psi
+      AlarmDescription: 'P3: recency PSI exceeded 0.20.'
+      Namespace: NorthStar/ChurnModel
+      MetricName: PSI
+      Period: 3600
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 0.2
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      Statistic: Maximum
+      Dimensions:
+      - Name: EndpointName
+        Value: northstar-churn-prod
+      - Name: Feature
+        Value: days_since_last_purchase
+  AlarmAlertVolumeDrop:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-alert-volume-drop
+      AlarmDescription: 'P3: last complete UTC day fell more than 30 percent below preceding seven-day mean.'
+      Namespace: NorthStar/ChurnModel
+      MetricName: ChurnAlertVolumeDropPct
+      Period: 86400
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 30
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      Statistic: Maximum
+      Dimensions:
+      - Name: EndpointName
+        Value: northstar-churn-prod
+  AlarmOfferThrottles:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: northstar-offer-throttles
+      AlarmDescription: 'P4: throttled calls on the NorthStar offer-generation model.'
+      Namespace: AWS/Bedrock
+      MetricName: InvocationThrottles
+      Period: 300
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      Statistic: Sum
+      Dimensions:
+      - Name: ModelId
+        Value: us.anthropic.claude-haiku-4-5-20251001-v1:0

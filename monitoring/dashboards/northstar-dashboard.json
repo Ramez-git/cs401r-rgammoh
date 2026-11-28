@@ -1,0 +1,302 @@
+{
+  "start": "-PT12H",
+  "periodOverride": "inherit",
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Infrastructure | CPU and memory utilization (%)",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "metrics": [
+          [
+            "/aws/sagemaker/Endpoints",
+            "CPUUtilization",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "champion",
+            {
+              "stat": "Average",
+              "label": "champion CPUUtilization"
+            }
+          ],
+          [
+            "/aws/sagemaker/Endpoints",
+            "MemoryUtilization",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "champion",
+            {
+              "stat": "Average",
+              "label": "champion MemoryUtilization"
+            }
+          ],
+          [
+            "/aws/sagemaker/Endpoints",
+            "CPUUtilization",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "canary",
+            {
+              "stat": "Average",
+              "label": "canary CPUUtilization"
+            }
+          ],
+          [
+            "/aws/sagemaker/Endpoints",
+            "MemoryUtilization",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "canary",
+            {
+              "stat": "Average",
+              "label": "canary MemoryUtilization"
+            }
+          ]
+        ],
+        "period": 300
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Pipeline | terminal outcomes and success rate",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "metrics": [
+          [
+            "NorthStar/Pipeline",
+            "JobsSucceeded",
+            {
+              "id": "ok",
+              "stat": "Sum"
+            }
+          ],
+          [
+            "NorthStar/Pipeline",
+            "JobsFailed",
+            {
+              "id": "fail",
+              "stat": "Sum"
+            }
+          ],
+          [
+            {
+              "expression": "100*ok/(ok+fail)",
+              "label": "Success (%)",
+              "id": "rate",
+              "yAxis": "right"
+            }
+          ]
+        ],
+        "period": 300
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Model | champion population stability index",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "metrics": [
+          [
+            "NorthStar/ChurnModel",
+            "PSI",
+            "EndpointName",
+            "northstar-churn-prod",
+            "Feature",
+            "days_since_last_purchase",
+            {
+              "stat": "Maximum",
+              "label": "days_since_last_purchase"
+            }
+          ],
+          [
+            "NorthStar/ChurnModel",
+            "PSI",
+            "EndpointName",
+            "northstar-churn-prod",
+            "Feature",
+            "purchase_frequency_180d",
+            {
+              "stat": "Maximum",
+              "label": "purchase_frequency_180d"
+            }
+          ],
+          [
+            "NorthStar/ChurnModel",
+            "PSI",
+            "EndpointName",
+            "northstar-churn-prod",
+            "Feature",
+            "purchase_frequency_30d",
+            {
+              "stat": "Maximum",
+              "label": "purchase_frequency_30d"
+            }
+          ]
+        ],
+        "period": 300,
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "PSI limit",
+              "value": 0.2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Application | model latency by variant (microseconds)",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "metrics": [
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "champion",
+            {
+              "stat": "p50",
+              "label": "champion p50"
+            }
+          ],
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "champion",
+            {
+              "stat": "p95",
+              "label": "champion p95"
+            }
+          ],
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "champion",
+            {
+              "stat": "p99",
+              "label": "champion p99"
+            }
+          ],
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "canary",
+            {
+              "stat": "p50",
+              "label": "canary p50"
+            }
+          ],
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "canary",
+            {
+              "stat": "p95",
+              "label": "canary p95"
+            }
+          ],
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "canary",
+            {
+              "stat": "p99",
+              "label": "canary p99"
+            }
+          ]
+        ],
+        "period": 60
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Business | distinct high-risk vectors per UTC day",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "metrics": [
+          [
+            "NorthStar/ChurnModel",
+            "ChurnAlertVolume",
+            "EndpointName",
+            "northstar-churn-prod",
+            {
+              "stat": "Maximum"
+            }
+          ]
+        ],
+        "period": 86400
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Model | champion drift decision (1 = breach)",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "metrics": [
+          [
+            "NorthStar/ChurnModel",
+            "DriftDetected",
+            "EndpointName",
+            "northstar-churn-prod",
+            {
+              "stat": "Maximum"
+            }
+          ]
+        ],
+        "period": 300
+      }
+    }
+  ]
+}

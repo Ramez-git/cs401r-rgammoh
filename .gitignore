@@ -28,3 +28,4 @@ data/processed/
 data/features/
 data/northstar-raw-sample.csv
 reports/
+!monitoring/reports/

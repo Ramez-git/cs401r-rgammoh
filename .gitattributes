@@ -6,3 +6,6 @@ Makefile text eol=lf
 docs/lab4-*.log -text
 docs/lab4-*.json -text
 docs/lab4-*.txt -text
+monitoring/baseline/*.csv text eol=lf
+monitoring/reports/*.json -text
+docs/lab6-*.txt text eol=lf

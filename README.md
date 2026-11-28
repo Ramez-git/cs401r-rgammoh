@@ -71,7 +71,17 @@ inputs fail by default, and feature generations older than 48 hours fail the
 freshness check. Evidence-export and verification scripts are in `scripts/`;
 saved CI logs and registry descriptions are in `docs/`.
 
-The repository does not deploy a production inference endpoint. Scheduled
-retraining, production drift monitoring, and automatic rollback are not
-implemented. Required lab assessments and reports remain under `docs/`, and
-the supplied course reference documents are under `docs/reference/`.
+## Serving and monitoring
+
+The Lab 5 configuration serves the approved champion and canary on a SageMaker
+endpoint. It captures inputs and predictions by variant. An on-demand Evidently
+processing job compares champion traffic with the frozen training distribution.
+The workstation publisher sends drift scores and observed high-risk volume to
+CloudWatch. EventBridge forwards terminal Glue job states to the dashboard's
+pipeline metrics.
+
+The dashboard covers infrastructure, data pipelines, model drift, serving
+latency and business volume. The [operations runbook](docs/lab6-runbook.md)
+defines service objectives, error budgets and incident response. The repository
+includes the [captured measurements](docs/lab6-monitoring-output.txt) and the
+[teardown verification](docs/lab6-teardown-output.txt) for the lab deployment.

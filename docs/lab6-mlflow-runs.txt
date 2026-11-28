@@ -1,0 +1,5 @@
+Tracking URI: arn:aws:sagemaker:us-east-1:701145280839:mlflow-app/app-LLYUB72HGKVS
+Experiment: northstar-drift
+                          run_id   status                       start_time      tags.mlflow.runName  metrics.ks_total_spend_90d  metrics.violation_count  metrics.psi_purchase_frequency_180d  metrics.ks_category_diversity_score  metrics.psi_days_since_last_purchase  metrics.psi_purchase_frequency_30d                                                                         params.capture_uri               params.job params.baseline_records params.captured_records params.variant
+87a0cd4099ae45c1bdf27146bb3c6893 FINISHED 2026-11-28 00:36:55.582000+00:00 nsc-evidently-1795825885                    0.370055                      0.0                             0.007823                             0.409784                              0.019819                            0.004793 s3://northstar-dev-data-701145280839/datacapture/northstar-churn-prod/champion/2026/11/28/ nsc-evidently-1795825885                    6999                     899       champion
+Artifacts: drift_report.html, drift_violations.json

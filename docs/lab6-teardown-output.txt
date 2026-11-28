@@ -1,0 +1,47 @@
+NorthStar Lab 6 teardown - account 701145280839, region us-east-1
+started 2026-11-28T05:02:15Z
+
+
+1 - Monitoring schedules (delete before the endpoint)
+  OK    none found
+
+2 - In-flight monitoring processing jobs
+  OK    none running
+
+3 - Auto-scaling targets
+  OK    none registered
+
+4 - Endpoint and its dependencies
+  OK    deleted endpoint northstar-churn-prod (this is what stops the hourly charge)
+  OK    deleted endpoint config northstar-churn-canary
+  OK    deleted model northstar-churn-v3
+  OK    deleted model northstar-churn-v2
+
+5 - CloudWatch alarms
+  OK    removed the Lab 6 alert stack
+  OK    removed NorthStar-AI-Platform dashboard after export
+
+6 - Captured inference data (retained by design)
+  OK    2 capture object(s) left in s3://northstar-dev-data-701145280839/datacapture/ (7-day lifecycle)
+  OK    5 monitoring artifact(s) retained under s3://northstar-dev-data-701145280839/monitoring/
+
+7 - Verification (independent all-region sweep)
+ap-northeast-1: clean
+ap-northeast-2: clean
+ap-northeast-3: clean
+ap-south-1: clean
+ap-southeast-1: clean
+ap-southeast-2: clean
+ca-central-1: clean
+eu-central-1: clean
+eu-north-1: clean
+eu-west-1: clean
+eu-west-2: clean
+eu-west-3: clean
+sa-east-1: clean
+us-east-1: clean
+us-east-2: clean
+us-west-1: clean
+us-west-2: clean
+finished 2026-11-28T05:04:27Z
+TEARDOWN COMPLETE
