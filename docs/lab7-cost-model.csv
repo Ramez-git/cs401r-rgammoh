@@ -1,0 +1,37 @@
+line_item,category,usage_quantity,unit,rate_usd,monthly_cost_usd,source,assumption
+Monthly Spot retrain,Compute (training),0.0144444444,billable instance hours,0.115,0.00166111,AWS Price List us-east-1 2026-11-29; SageMaker DescribeTrainingJob pipelines-adjbfymv28vu-TrainChurnModel-DpLhyKYNFR,One monthly job at observed champion runtime. Spot discount already reflected in billable seconds.
+Champion and canary,Compute (inference),1440,instance hours,0.115,165.6,AWS Price List us-east-1 2026-11-29; docs/lab6-monitoring-output.txt,Both m5.large instances remain live throughout the modeled month.
+Transaction ETL,"Data pipeline, storage and transfer",2.8452040091,DPU hours,0.44,1.25188976,AWS Price List us-east-1 2026-11-29; docs/lab6-monitoring-output.txt,"Two G.1X workers per job, reported 119+176 seconds. Linear incremental daily volume."
+Glue discovery,"Data pipeline, storage and transfer",5.0,DPU hours,0.44,2.2,AWS Price List us-east-1 2026-11-29; Lab 7 handout rate card,Planning allowance of one ten-minute 1-DPU crawl daily; separate from ETL.
+Churn feature reads,"Data pipeline, storage and transfer",63,million read units,0.25,15.75,Lab 7 handout rate card,One small online read per daily customer.
+Feature refresh writes,"Data pipeline, storage and transfer",63,million write units,1.25,78.75,Lab 7 handout rate card,One small write per customer per day.
+Online features,"Data pipeline, storage and transfer",2.1504,GB months,0.45,0.96768,Lab 7 handout rate card,Assume 1 KB/customer including record overhead.
+S3 snapshots,"Data pipeline, storage and transfer",2.1221942478,GB months,0.023,0.04881047,northstar-raw-sample.csv; Lab 7 handout rate card,"90 daily partitions; raw, processed and feature copies at raw-equivalent size."
+External data transfer,"Data pipeline, storage and transfer",0,GB,0,0,docs/reference/northstar-scenario-overview.md,Same-region deployment assumed; no metered external export modeled.
+Offers Haiku input,Third-party APIs and services,40.5286538462,million tokens,1.1,44.58151923,docs/lab3-evidence/rag-cost-summary.csv; docs/lab3-evidence/rag-cost-assumptions.json,One generation per contact. Agent uses Track B token mix as a planning proxy.
+Offers Haiku output,Third-party APIs and services,1.4242307692,million tokens,5.5,7.83326923,docs/lab3-evidence/rag-cost-summary.csv; docs/lab3-evidence/rag-cost-assumptions.json,One generation per contact. Agent uses Track B token mix as a planning proxy.
+Offers Titan input,Third-party APIs and services,2.8996153846,million tokens,0.02,0.05799231,docs/lab3-evidence/rag-cost-summary.csv; docs/lab3-evidence/rag-cost-assumptions.json,One generation per contact. Agent uses Track B token mix as a planning proxy.
+Service agent Haiku input,Third-party APIs and services,603.0663692308,million tokens,1.1,663.37300615,docs/lab3-evidence/rag-cost-summary.csv; docs/lab3-evidence/rag-cost-assumptions.json,One generation per contact. Agent uses Track B token mix as a planning proxy.
+Service agent Haiku output,Third-party APIs and services,21.1925538462,million tokens,5.5,116.55904615,docs/lab3-evidence/rag-cost-summary.csv; docs/lab3-evidence/rag-cost-assumptions.json,One generation per contact. Agent uses Track B token mix as a planning proxy.
+Service agent Titan input,Third-party APIs and services,43.1462769231,million tokens,0.02,0.86292554,docs/lab3-evidence/rag-cost-summary.csv; docs/lab3-evidence/rag-cost-assumptions.json,One generation per contact. Agent uses Track B token mix as a planning proxy.
+Operations and review,Human labor,40,staff hours,80,3200,Lab 7 handout rate card,One shared staff week per month; sensitivity is linear.
+CloudWatch alarms,Platform and tooling,11,alarm months,0.1,1.1,docs/lab6-monitoring-output.txt; Lab 7 handout rate card,Eleven continuously configured alarms.
+Custom time series,Platform and tooling,12,metric months,0.3,3.6,Lab 7 handout rate card,Allowance of twelve continuously active series at first-tier rate.
+Daily Evidently,Platform and tooling,1.0333333333,instance hours,0.05,0.05166667,AWS Price List us-east-1 2026-11-29; docs/lab6-monitoring-output.txt,One job daily at measured 124-second duration.
+MLflow App,Platform and tooling,1,app month,0,0,docs/lab6-mlflow-runs.txt; Lab 7 handout rate card,Serverless experiment tracking.
+Compute (training),Reconciliation,0,reference USD,0.00166111,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Compute (inference),Reconciliation,0,reference USD,165.6,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+"Data pipeline, storage and transfer",Reconciliation,0,reference USD,98.96838023,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Third-party APIs and services,Reconciliation,0,reference USD,833.26775861,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Human labor,Reconciliation,0,reference USD,3200.0,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Platform and tooling,Reconciliation,0,reference USD,4.75166667,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Platform total,Reconciliation,0,reference USD,4302.58946662,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Production budget,Reconciliation,0,reference USD,85000,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Budget headroom,Reconciliation,0,reference USD,80697.41053338,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Per 1000 churn predictions,Reconciliation,0,reference USD,0.0028968618,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Allocated pipeline,Reconciliation,0,reference USD,1.15062992,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Flex ETL alternative,Reconciliation,0,reference USD,0.8251091626,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Flex ETL savings,Reconciliation,0,reference USD,0.4267805974,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Always-on tracking server alternative,Reconciliation,0,reference USD,432.0,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Tracking server hourly rate,Reconciliation,0,reference USD,0.6,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
+Flex ETL hourly rate,Reconciliation,0,reference USD,0.29,0,Lab 7 handout rate card; model arithmetic,Reference value carried in rate_usd; zero incremental monthly charge.
